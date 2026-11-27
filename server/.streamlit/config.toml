@@ -1,0 +1,9 @@
+[server]
+# Skip Streamlit's first-run email prompt and don't auto-open a browser tab;
+# the extension's "Open dashboard" button opens it.
+headless = true
+port = 8501
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
