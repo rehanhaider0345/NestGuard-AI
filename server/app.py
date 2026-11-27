@@ -59,6 +59,11 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
     def health():
         return jsonify({"status": "ok", "provider": provider.name})
 
+    @app.get("/stats")
+    def stats():
+        check_origin()
+        return jsonify(db.today_summary())
+
     @app.post("/check")
     def check():
         check_origin()
@@ -73,6 +78,7 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
 
         cached = db.cache_get(key, cfg.cache_ttl_hours) if url else None
         if cached:
+            db.record_check(cached["decision"])
             return jsonify({**cached, "cached": True})
 
         try:
@@ -81,6 +87,7 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
             log.warning("AI error for %s: %s", url, exc)
             return jsonify({"decision": "error", "reason": "AI check failed"}), 502
 
+        db.record_check(verdict["decision"])
         if url:
             db.cache_put(key, verdict)
         if verdict["decision"] != "safe":

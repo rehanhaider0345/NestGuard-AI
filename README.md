@@ -13,6 +13,9 @@ AI parental control for Chrome. The extension sends each page's text to a Python
 - **`server/nestguard/`**: AI, database, and config code
 - **`server/.env`**: your API key and password (private)
 - **`test-pages/`**: fake pages for testing
+- **`extension/images/logo.svg`**: the logo, used everywhere
+- **`scripts/make_assets.py`**: rebuilds the icons from the logo
+- **`scripts/seed_demo.py`**: fills a demo database with fake activity
 
 ## How to run
 
@@ -23,7 +26,9 @@ AI parental control for Chrome. The extension sends each page's text to a Python
    .venv/bin/pip install -r requirements.txt
    cp .env.example .env
    ```
+
 2. **Add your key (once):** in `server/.env`, set `AI_API_KEY` and `DASHBOARD_PASSWORD`.
+
 3. **Start the backend:**
    ```bash
    cd server
@@ -46,3 +51,5 @@ AI parental control for Chrome. The extension sends each page's text to a Python
 - Keep the backend running, or pages will not be checked.
 - The backend runs on port 5055.
 - Only text is checked, not images or videos.
+- After pulling updates, run `.venv/bin/pip install -r requirements.txt` again and reload the extension.
+- For a demo with sample data, run `server/.venv/bin/python scripts/seed_demo.py` from the project folder, then start the dashboard with `DB_PATH=demo.db .venv/bin/streamlit run dashboard.py`.

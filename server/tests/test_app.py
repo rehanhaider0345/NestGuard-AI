@@ -107,3 +107,13 @@ def test_normalize_verdict(raw, decision, category):
 def test_normalize_verdict_rejects(raw):
     with pytest.raises(AIError):
         normalize_verdict(raw)
+
+
+def test_stats_counts_checks(make_client):
+    client, _ = make_client()
+    client.post("/check", json={"text": "volcano facts", "url": "https://a.example/", "age": 10})
+    client.post("/check", json={"text": "casino", "url": "https://b.example/", "age": 10})
+    client.post("/check", json={"text": "casino", "url": "https://b.example/", "age": 10})  # cached
+    stats = client.get("/stats").get_json()
+    assert (stats["checked"], stats["safe"], stats["blocked"]) == (3, 1, 2)
+    assert stats["last_flag"]["domain"] == "b.example"

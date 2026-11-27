@@ -1,18 +1,30 @@
 {
   "manifest_version": 3,
   "name": "NestGuard AI",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Uses AI to check web pages and protect a child while browsing.",
-  "permissions": ["storage"],
-  "host_permissions": ["http://localhost:5055/*", "http://127.0.0.1:5055/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:5055/*",
+    "http://127.0.0.1:5055/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -29,5 +41,17 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "images/logo.svg"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ]
 }

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="NestGuard AI">
+  <defs>
+    <linearGradient id="ng-shield" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#2a63d4"/>
+      <stop offset="0.55" stop-color="#123f9c"/>
+      <stop offset="1" stop-color="#0a2763"/>
+    </linearGradient>
+    <linearGradient id="ng-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6f9bff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#1d4fb5" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="ng-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="ng-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- orbit, back half (behind shield) -->
+  <g transform="rotate(-16 120 140)">
+    <path d="M16 140 A104 34 0 0 1 224 140" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="3"/>
+  </g>
+
+  <!-- shield -->
+  <path d="M116 24 L184 48 C184 118 162 172 116 206 C70 172 48 118 48 48 Z" fill="url(#ng-shield)"/>
+  <path d="M116 24 L116 206 C70 172 48 118 48 48 Z" fill="#ffffff" fill-opacity="0.07"/>
+  <path d="M116 24 L184 48 C184 118 162 172 116 206 C70 172 48 118 48 48 Z" fill="none" stroke="url(#ng-edge)" stroke-width="4"/>
+  <path d="M116 40 L170 59 C170 116 152 160 116 188 C80 160 62 116 62 59 Z" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- orbit, front swoosh -->
+  <g transform="rotate(-16 120 140)" filter="url(#ng-glow)">
+    <path d="M16 140 A104 36 0 0 0 224 140 A101 25 0 0 1 16 140 Z" fill="url(#ng-gold)"/>
+  </g>
+
+  <!-- padlock -->
+  <g filter="url(#ng-glow)">
+    <path d="M162 66 V54 a16 16 0 0 1 32 0 V66" fill="none" stroke="url(#ng-gold)" stroke-width="8" stroke-linecap="round"/>
+    <rect x="152" y="62" width="52" height="42" rx="10" fill="url(#ng-gold)"/>
+    <circle cx="178" cy="79" r="6" fill="#0a2763"/>
+    <path d="M175 81 h6 l2 12 h-10 Z" fill="#0a2763"/>
+  </g>
+</svg>

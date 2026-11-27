@@ -5,44 +5,98 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header>
-    <img src="icons/icon48.png" alt="" width="32" height="32">
-    <h1>NestGuard <span>AI</span></h1>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="brand">
+    <div class="logo-wrap">
+      <img class="logo" src="images/logo.svg" alt="">
+    </div>
+    <div class="brand-text">
+      <h1>NestGuard <span class="ai">AI</span></h1>
+      <p class="tagline">AI shield for safe browsing</p>
+    </div>
+    <button id="lock-btn" class="icon-btn" title="Lock settings" hidden>
+      <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>
+    </button>
   </header>
 
-  <p id="server-status" class="status">Checking backend…</p>
+  <div id="status" class="status">
+    <span class="dot"></span><span id="status-text">Connecting…</span>
+  </div>
 
-  <!-- First run: parent creates a PIN -->
-  <form id="setup-view" hidden>
-    <p>Create a parent PIN. You need it to change settings.</p>
-    <input id="setup-pin" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" autocomplete="new-password">
-    <input id="setup-pin2" type="password" inputmode="numeric" placeholder="Repeat PIN" autocomplete="new-password">
-    <button type="submit">Set PIN</button>
-    <p class="error" id="setup-error"></p>
-  </form>
+  <section class="stats">
+    <div class="stat"><b id="stat-checked">0</b><span>Checked</span></div>
+    <div class="stat block"><b id="stat-blocked">0</b><span>Blocked</span></div>
+    <div class="stat warn"><b id="stat-warned">0</b><span>Warned</span></div>
+  </section>
 
-  <!-- Locked: parent enters the PIN -->
-  <form id="lock-view" hidden>
-    <p>Protection is <b id="lock-state"></b>. Enter the parent PIN to change settings.</p>
-    <input id="unlock-pin" type="password" inputmode="numeric" placeholder="Parent PIN" autocomplete="current-password">
-    <button type="submit">Unlock</button>
-    <p class="error" id="unlock-error"></p>
-  </form>
+  <main>
+    <!-- First run: create a PIN -->
+    <form id="setup-view" class="view" hidden>
+      <h2>Create a parent PIN</h2>
+      <p class="muted">Only someone with this PIN can change NestGuard's settings.</p>
+      <input id="setup-pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="new-password">
+      <input id="setup-pin2" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Repeat PIN" autocomplete="new-password">
+      <button class="btn primary" type="submit">Set PIN</button>
+      <p class="error" id="setup-error"></p>
+    </form>
 
-  <!-- Unlocked: settings -->
-  <form id="settings-view" hidden>
-    <label class="row"><input type="checkbox" id="enabled"> Protection on</label>
-    <label class="row">Child's age
-      <input type="number" id="age" min="3" max="17">
-    </label>
-    <label class="row"><input type="checkbox" id="hideUntilChecked"> Hide pages until checked</label>
-    <label class="row"><input type="checkbox" id="strictMode"> Strict mode (block if backend is down)</label>
-    <div class="buttons">
-      <button type="submit">Save</button>
-      <button type="button" id="dashboard">Open dashboard</button>
+    <!-- Locked -->
+    <form id="lock-view" class="view" hidden>
+      <div class="lock-badge">
+        <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>
+      </div>
+      <h2>Parent settings are locked</h2>
+      <input id="unlock-pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" autocomplete="current-password">
+      <button class="btn primary" type="submit">Unlock</button>
+      <p class="error" id="unlock-error"></p>
+    </form>
+
+    <!-- Unlocked: settings -->
+    <div id="settings-view" class="view" hidden>
+      <label class="setting main-toggle">
+        <div>
+          <strong>Protection</strong>
+          <small id="protection-sub">Every page is checked by AI</small>
+        </div>
+        <input type="checkbox" id="enabled" class="switch">
+      </label>
+
+      <div class="setting age">
+        <div class="age-head">
+          <strong>Child's age</strong>
+          <output id="age-out">10</output>
+        </div>
+        <input type="range" id="age" min="3" max="17" step="1">
+        <div class="age-scale"><span>3</span><span>10</span><span>17</span></div>
+      </div>
+
+      <label class="setting">
+        <div>
+          <strong>Hide until checked</strong>
+          <small>Page stays hidden until AI approves it</small>
+        </div>
+        <input type="checkbox" id="hideUntilChecked" class="switch">
+      </label>
+
+      <label class="setting">
+        <div>
+          <strong>Strict mode</strong>
+          <small>Block pages if the backend is offline</small>
+        </div>
+        <input type="checkbox" id="strictMode" class="switch">
+      </label>
+
+      <button class="btn glass" type="button" id="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+        Open parent dashboard
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </button>
+      <button class="link" type="button" id="change-pin">Change PIN</button>
     </div>
-    <p class="saved" id="saved"></p>
-  </form>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
 
   <script src="shared.js"></script>
   <script src="popup.js"></script>

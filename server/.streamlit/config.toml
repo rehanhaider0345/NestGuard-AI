@@ -7,3 +7,14 @@ address = "localhost"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#fbbf24"
+backgroundColor = "#070f24"
+secondaryBackgroundColor = "#0f1e45"
+textColor = "#e8eefc"
+font = "sans serif"

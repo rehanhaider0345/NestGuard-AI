@@ -20,6 +20,15 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_time ON events(time);
 
+-- Per-hour check counts (no URLs), for "pages checked" and protection-rate stats.
+CREATE TABLE IF NOT EXISTS check_stats (
+    day       TEXT    NOT NULL,
+    hour      INTEGER NOT NULL,
+    decision  TEXT    NOT NULL,
+    n         INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, hour, decision)
+);
+
 CREATE TABLE IF NOT EXISTS verdict_cache (
     key       TEXT PRIMARY KEY,
     decision  TEXT NOT NULL,
@@ -57,6 +66,33 @@ class Database:
                     age,
                 ),
             )
+
+    def record_check(self, decision: str) -> None:
+        now = datetime.now()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO check_stats (day, hour, decision, n) VALUES (?, ?, ?, 1) "
+                "ON CONFLICT(day, hour, decision) DO UPDATE SET n = n + 1",
+                (now.strftime("%Y-%m-%d"), now.hour, decision),
+            )
+
+    def today_summary(self) -> dict:
+        today = datetime.now().strftime("%Y-%m-%d")
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT decision, SUM(n) AS n FROM check_stats WHERE day = ? GROUP BY decision", (today,)
+            ).fetchall()
+            last = conn.execute(
+                "SELECT time, domain, decision, category FROM events ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        counts = {r["decision"]: r["n"] for r in rows}
+        return {
+            "checked": sum(counts.values()),
+            "safe": counts.get("safe", 0),
+            "warned": counts.get("warn", 0),
+            "blocked": counts.get("block", 0),
+            "last_flag": dict(last) if last else None,
+        }
 
     def events(self) -> list[dict]:
         with self._connect() as conn:
