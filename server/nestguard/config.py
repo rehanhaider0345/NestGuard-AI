@@ -20,6 +20,7 @@ class Config:
     ollama_url: str
     ollama_model: str
     ai_timeout: float
+    ai_fallback: bool
     cache_ttl_hours: float
     extension_id: str
     dashboard_password: str
@@ -38,6 +39,7 @@ def load_config() -> Config:
         ollama_url=os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/"),
         ollama_model=os.environ.get("OLLAMA_MODEL", "llama3"),
         ai_timeout=float(os.environ.get("AI_TIMEOUT", "15")),
+        ai_fallback=os.environ.get("AI_FALLBACK", "keywords").strip().lower() != "off",
         cache_ttl_hours=float(os.environ.get("CACHE_TTL_HOURS", "24")),
         extension_id=os.environ.get("EXTENSION_ID", "").strip(),
         dashboard_password=os.environ.get("DASHBOARD_PASSWORD", ""),

@@ -8,7 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from flask import Flask, abort, jsonify, request
 
-from nestguard.ai import AIError, Provider, make_provider
+from nestguard.ai import AIError, MockProvider, Provider, make_provider
 from nestguard.config import Config, load_config
 from nestguard.db import Database
 
@@ -36,6 +36,7 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
     cfg = cfg or load_config()
     provider = provider or make_provider(cfg)
     db = Database(cfg.db_path)
+    fallback = MockProvider() if cfg.ai_fallback and not isinstance(provider, MockProvider) else None
 
     app = Flask(__name__)
     app.config["NESTGUARD_DB"] = db
@@ -87,7 +88,14 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
             verdict = provider.classify(text, url, age)
         except AIError as exc:
             log.warning("AI error for %s: %s", url, exc)
-            return jsonify({"decision": "error", "reason": "AI check failed"}), 502
+            if fallback is None:
+                return jsonify({"decision": "error", "reason": "AI check failed"}), 502
+            # AI unreachable: use the keyword filter so obvious pages are still caught.
+            verdict = fallback.classify(text, url, age)
+            db.record_check(verdict["decision"])
+            if verdict["decision"] != "safe":
+                db.log_event(url, verdict, age)
+            return jsonify({**verdict, "cached": False, "fallback": True})  # not cached: retry the AI next time
 
         db.record_check(verdict["decision"])
         if url:

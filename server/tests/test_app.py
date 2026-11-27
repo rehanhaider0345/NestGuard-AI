@@ -77,7 +77,7 @@ def test_extension_id_pinned(make_client):
 
 
 def test_ai_error_returns_502(make_client):
-    client, db = make_client(FailingProvider())
+    client, db = make_client(FailingProvider(), ai_fallback=False)
     res = client.post("/check", json={"text": "x", "url": "https://a.example/"})
     assert res.status_code == 502 and res.get_json()["decision"] == "error"
     assert db.events() == []
@@ -137,3 +137,12 @@ def test_delete_events(make_client):
     assert db.delete_events(ids[:2]) == 2
     assert [e["id"] for e in db.events()] == ids[2:]
     assert db.delete_events([]) == 0
+
+
+def test_ai_error_falls_back_to_keywords(make_client):
+    client, db = make_client(FailingProvider())
+    body = client.post("/check", json={"text": "online casino", "url": "https://bet.example/"}).get_json()
+    assert body["decision"] == "block" and body["fallback"] is True
+    assert len(db.events()) == 1
+    safe = client.post("/check", json={"text": "volcano facts", "url": "https://edu.example/"}).get_json()
+    assert safe["decision"] == "safe"
