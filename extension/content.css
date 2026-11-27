@@ -1,0 +1,11 @@
+/* Hides the page while NestGuard waits for the AI verdict. */
+html.nestguard-pending {
+  visibility: hidden !important;
+}
+
+/* "warn" verdict: blur the page; the banner lives outside <body> so it stays sharp. */
+html.nestguard-blur body {
+  filter: blur(12px) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="32" height="32">
+    <h1>NestGuard <span>AI</span></h1>
+  </header>
+
+  <p id="server-status" class="status">Checking backend…</p>
+
+  <!-- First run: parent creates a PIN -->
+  <form id="setup-view" hidden>
+    <p>Create a parent PIN. You need it to change settings.</p>
+    <input id="setup-pin" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" autocomplete="new-password">
+    <input id="setup-pin2" type="password" inputmode="numeric" placeholder="Repeat PIN" autocomplete="new-password">
+    <button type="submit">Set PIN</button>
+    <p class="error" id="setup-error"></p>
+  </form>
+
+  <!-- Locked: parent enters the PIN -->
+  <form id="lock-view" hidden>
+    <p>Protection is <b id="lock-state"></b>. Enter the parent PIN to change settings.</p>
+    <input id="unlock-pin" type="password" inputmode="numeric" placeholder="Parent PIN" autocomplete="current-password">
+    <button type="submit">Unlock</button>
+    <p class="error" id="unlock-error"></p>
+  </form>
+
+  <!-- Unlocked: settings -->
+  <form id="settings-view" hidden>
+    <label class="row"><input type="checkbox" id="enabled"> Protection on</label>
+    <label class="row">Child's age
+      <input type="number" id="age" min="3" max="17">
+    </label>
+    <label class="row"><input type="checkbox" id="hideUntilChecked"> Hide pages until checked</label>
+    <label class="row"><input type="checkbox" id="strictMode"> Strict mode (block if backend is down)</label>
+    <div class="buttons">
+      <button type="submit">Save</button>
+      <button type="button" id="dashboard">Open dashboard</button>
+    </div>
+    <p class="saved" id="saved"></p>
+  </form>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
