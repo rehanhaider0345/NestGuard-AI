@@ -125,22 +125,27 @@ $("dashboard").addEventListener("click", () => chrome.tabs.create({ url: NG_DASH
 async function refreshStatus() {
   const status = $("status");
   const { enabled } = await chrome.storage.local.get({ enabled: true });
+  let health;
   try {
-    const health = await (await fetch(`${NG_SERVER}/health`, { signal: AbortSignal.timeout(3000) })).json();
-    if (enabled) {
-      status.className = "status ok";
-      $("status-text").textContent = `Protected \u00B7 AI online (${health.provider})`;
-    } else {
-      status.className = "status paused";
-      $("status-text").textContent = "Protection paused";
-    }
-    const stats = await (await fetch(`${NG_SERVER}/stats`, { signal: AbortSignal.timeout(3000) })).json();
+    health = await (await fetch(`${NG_SERVER}/health`, { signal: AbortSignal.timeout(3000) })).json();
+  } catch {
+    status.className = "status bad";
+    $("status-text").textContent = "Backend offline \u00B7 start server/app.py";
+    return;
+  }
+  status.className = enabled ? "status ok" : "status paused";
+  $("status-text").textContent = enabled ? `Protected \u00B7 AI online (${health.provider})` : "Protection paused";
+  try {
+    const res = await fetch(`${NG_SERVER}/stats`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`stats ${res.status}`);
+    const stats = await res.json();
     countTo($("stat-checked"), stats.checked);
     countTo($("stat-blocked"), stats.blocked);
     countTo($("stat-warned"), stats.warned);
   } catch {
-    status.className = "status bad";
-    $("status-text").textContent = "Backend offline \u00B7 start server/app.py";
+    // Older backend without /stats: keep the status, flag the stats as unavailable.
+    ["stat-checked", "stat-blocked", "stat-warned"].forEach((id) => ($(id).textContent = "\u2013"));
+    $("status-text").textContent += " \u00B7 restart backend for stats";
   }
 }
 

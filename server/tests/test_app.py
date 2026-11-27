@@ -117,3 +117,13 @@ def test_stats_counts_checks(make_client):
     stats = client.get("/stats").get_json()
     assert (stats["checked"], stats["safe"], stats["blocked"]) == (3, 1, 2)
     assert stats["last_flag"]["domain"] == "b.example"
+
+
+def test_cached_block_is_logged_again(make_client):
+    client, db = make_client()
+    payload = {"text": "casino", "url": "https://bet.example/", "age": 10}
+    client.post("/check", json=payload)
+    client.post("/check", json=payload)
+    assert len(db.events()) == 2
+    stats = client.get("/stats").get_json()
+    assert stats["blocked"] == len(db.events())

@@ -79,6 +79,8 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
         cached = db.cache_get(key, cfg.cache_ttl_hours) if url else None
         if cached:
             db.record_check(cached["decision"])
+            if cached["decision"] != "safe":
+                db.log_event(url, cached, age)  # repeat visits to flagged pages are logged too
             return jsonify({**cached, "cached": True})
 
         try:
