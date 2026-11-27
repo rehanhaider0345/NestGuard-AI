@@ -33,7 +33,7 @@ def load_config() -> Config:
     return Config(
         ai_provider=os.environ.get("AI_PROVIDER", "groq").strip().lower(),
         ai_api_key=os.environ.get("AI_API_KEY", "").strip(),
-        ai_model=os.environ.get("AI_MODEL", "llama-3.1-8b-instant"),
+        ai_model=os.environ.get("AI_MODEL", "openai/gpt-oss-20b"),
         ai_base_url=os.environ.get("AI_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"),
         ollama_url=os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/"),
         ollama_model=os.environ.get("OLLAMA_MODEL", "llama3"),

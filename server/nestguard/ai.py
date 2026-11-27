@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from typing import Protocol
 
 import requests
@@ -11,6 +12,9 @@ import requests
 from .config import Config
 
 log = logging.getLogger(__name__)
+
+MAX_ATTEMPTS = 3
+MAX_RETRY_WAIT = 3.0  # seconds
 
 DECISIONS = {"safe", "warn", "block"}
 CATEGORIES = {
@@ -86,19 +90,26 @@ class OpenAICompatibleProvider:
         self.cfg = cfg
 
     def classify(self, text: str, url: str, age: int) -> dict:
+        payload = {
+            "model": self.cfg.ai_model,
+            "messages": build_messages(text, url, age),
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+        }
         try:
-            res = requests.post(
-                f"{self.cfg.ai_base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {self.cfg.ai_api_key}"},
-                json={
-                    "model": self.cfg.ai_model,
-                    "messages": build_messages(text, url, age),
-                    "temperature": 0,
-                    "response_format": {"type": "json_object"},
-                },
-                timeout=self.cfg.ai_timeout,
-            )
-            res.raise_for_status()
+            for attempt in range(MAX_ATTEMPTS):
+                res = requests.post(
+                    f"{self.cfg.ai_base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {self.cfg.ai_api_key}"},
+                    json=payload,
+                    timeout=self.cfg.ai_timeout,
+                )
+                if res.status_code != 429 or attempt == MAX_ATTEMPTS - 1:
+                    break
+                # Free tiers rate-limit bursts; wait briefly and retry.
+                time.sleep(min(float(res.headers.get("retry-after", 1) or 1), MAX_RETRY_WAIT))
+            if not res.ok:
+                raise AIError(f"AI API returned {res.status_code}: {res.text[:300]}")
             content = res.json()["choices"][0]["message"]["content"]
         except (requests.RequestException, KeyError, IndexError, ValueError) as exc:
             raise AIError(f"AI request failed: {exc}") from exc
