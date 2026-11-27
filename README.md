@@ -36,7 +36,7 @@ NestGuard AI is an AI-powered parental-control system for Google Chrome. A small
 │ background.js  (relay)         │ ◀───────── │     └─ logs flagged pages (SQLite)   │
 │        │ verdict               │  verdict   │                                      │
 │        ▼                       │            │ Streamlit dashboard — localhost:8501 │
-│ content.js: allow / blur / block│           │   reads the flagged-page log         │
+│ content.js: allow/blur/block   │            │   reads the flagged-page log         │
 │                                │            └──────────────────────────────────────┘
 │ popup (PIN-protected settings) │──"Open dashboard"──▶ localhost:8501
 └────────────────────────────────┘
