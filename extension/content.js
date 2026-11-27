@@ -128,7 +128,9 @@
       const card = el("div", "card");
 
       const badge = el("div", "badge");
-      badge.append(el("span", "halo"), logo("logo"));
+      const tile = el("div", "tile");
+      tile.append(logo("logo"));
+      badge.append(el("span", "halo"), tile);
 
       const category = CATEGORY_LABELS[verdict.category] || "Unsuitable";
       const chip = el("span", "chip");
@@ -152,8 +154,10 @@
       actions.append(back);
 
       const site = el("p", "site", location.hostname);
-      const foot = el("p", "foot");
-      foot.append(logo("mini"), el("span", "", "Protected by NestGuard AI"));
+      const foot = el("div", "foot");
+      const brand = el("span", "brand");
+      brand.append(logo("mini"), el("b", "", "NestGuard"), el("em", "", "AI"));
+      foot.append(el("span", "", "Protected by"), brand);
 
       card.append(badge, chip, title, msg, reasonBox, actions, site, foot);
       wrap.append(el("div", "blob b1"), el("div", "blob b2"), el("div", "blob b3"), card);
@@ -205,14 +209,19 @@
     .b3 { width: 380px; height: 380px; background: #e2dbff; top: 30%; left: 55%; opacity: .7; animation-delay: -9s; }
     .warn .blob { opacity: .35; }
 
-    .card { position: relative; width: min(480px, 100%); padding: 34px 34px 22px; border-radius: 28px; text-align: center; color: #0b1b3f;
+    .card { position: relative; width: min(500px, 100%); padding: 40px 36px 22px; border-radius: 28px; text-align: center; color: #0b1b3f;
       background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.9); backdrop-filter: blur(24px);
-      box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 40px 80px -30px rgba(11,27,63,.35);
+      box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 40px 80px -30px rgba(11,27,63,.35); overflow: hidden;
       animation: pop .7s cubic-bezier(.22,1,.36,1) both .05s; }
-    .badge { position: relative; width: 132px; height: 132px; margin: -6px auto 12px; display: grid; place-items: center; }
-    .halo { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, rgba(47,91,234,.22), transparent 70%); animation: pulse 2.8s ease-in-out infinite; }
-    .badge .logo { position: relative; width: 124px; height: 124px; animation: float 4.5s ease-in-out infinite; }
-
+    .card::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+      background: linear-gradient(90deg, #0b1b3f, #2f5bea, #8aa4ff, #f2a63b, #2f5bea); background-size: 200% auto; animation: gradient 6s linear infinite; }
+    .card::before { content: ""; position: absolute; inset: 0; border-radius: 28px; pointer-events: none;
+      background: linear-gradient(115deg, rgba(47,91,234,.07), transparent 45%, rgba(242,166,59,.08)); }
+    .badge { position: relative; width: 150px; height: 150px; margin: 0 auto 16px; display: grid; place-items: center; }
+    .halo { position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(47,91,234,.20), transparent 68%); animation: pulse 2.8s ease-in-out infinite; }
+    .tile { position: relative; width: 140px; height: 140px; border-radius: 38px; background: #fff; display: grid; place-items: center;
+      box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 20px 40px -18px rgba(11,27,63,.35); }
+    .tile .logo { width: 118px; height: 118px; animation: float 4.5s ease-in-out infinite; }
     .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
       color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
     .warn .chip { color: #b45309; background: #fffbeb; border-color: #fde68a; }
@@ -234,8 +243,10 @@
     .primary:hover { transform: translateY(-1px); box-shadow: 0 18px 36px -12px rgba(47,91,234,.9); }
 
     .site { margin: 16px 0 0; font-size: 12px; color: #9aa4b8; word-break: break-all; }
-    .foot { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #edf0f6; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: #7a869f; }
-    .mini { width: 20px; height: 20px; }
+    .foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #edf0f6; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; color: #7a869f; }
+    .brand { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; letter-spacing: -.01em; }
+    .brand b { color: #0b1b3f; font-weight: 800; } .brand em { font-style: normal; font-weight: 800; color: #f2a63b; }
+    .mini { width: 24px; height: 24px; }
 
     @keyframes fade { from { opacity: 0; } }
     @keyframes pop { from { opacity: 0; transform: translateY(26px) scale(.96); } }
@@ -243,6 +254,7 @@
     @keyframes pulse { 50% { opacity: .5; transform: scale(1.12); } }
     @keyframes drift { to { transform: translate(60px, 40px) scale(1.12); } }
     @keyframes sheen { 60%, 100% { transform: translateX(120%); } }
+    @keyframes gradient { to { background-position: 200% center; } }
   `;
 
   function start() {
