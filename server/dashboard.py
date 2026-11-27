@@ -14,6 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from nestguard.config import load_config
+from nestguard.db import Database
 
 cfg = load_config()
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -150,6 +151,11 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMa
 .stButton > button::after, [data-testid="stFormSubmitButton"] > button::after { content:""; position:absolute; inset:0; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.3), transparent 70%); animation: sheen 3.2s ease-in-out infinite; }
 [data-testid="stButtonGroup"] button { border-radius: 12px !important; font-weight: 650; }
+.st-key-ng_del_sel button, .st-key-ng_del_all button, .st-key-ng_confirm_del button {
+  background: linear-gradient(135deg, #b91c1c, #ef4444) !important; box-shadow: 0 12px 24px -12px rgba(239,68,68,.8) !important; }
+.st-key-ng_del_sel button:disabled { background: #e5e9f2 !important; color: #9aa4b8 !important; box-shadow: none !important; }
+.st-key-ng_cancel button { background: #fff !important; color: #0b1b3f !important; border: 1px solid #e5e9f2 !important; box-shadow: none !important; }
+.st-key-ng_cancel button::after { display: none; }
 [data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); }
 .ng-side-logo { display:flex; justify-content:center; margin: -10px 0 6px; }
 .ng-side-logo img { width: 180px; }
@@ -482,10 +488,14 @@ def live(start, cats, decisions, search) -> None:
 
     # ---- Activity log ----
     else:
-        table = ev[["time", "decision", "category", "domain", "reason", "url", "age"]]
-        st.dataframe(
-            table, hide_index=True, width="stretch", height=480,
+        table = ev[["id", "time", "decision", "category", "domain", "reason", "url", "age"]].reset_index(drop=True)
+        st.markdown('<div class="ng-h">Activity log <small>tick rows to select them, then delete</small></div>',
+                    unsafe_allow_html=True)
+        picked = st.dataframe(
+            table, hide_index=True, width="stretch", height=480, key="ng_log",
+            on_select="rerun", selection_mode="multi-row",
             column_config={
+                "id": None,  # hidden; used to delete rows
                 "time": st.column_config.DatetimeColumn("Time", format="DD MMM, HH:mm"),
                 "decision": st.column_config.TextColumn("Decision"),
                 "category": st.column_config.TextColumn("Category"),
@@ -495,7 +505,32 @@ def live(start, cats, decisions, search) -> None:
                 "age": st.column_config.NumberColumn("Age", format="%d"),
             },
         )
-        st.download_button("Download CSV", table.to_csv(index=False).encode(), "nestguard-activity.csv", "text/csv")
+        selected_ids = table.iloc[picked.selection.rows]["id"].tolist() if picked.selection.rows else []
 
+        b1, b2, b3, _ = st.columns([1.1, 1.1, 1, 2])
+        with b1:
+            if st.button(f"Delete selected ({len(selected_ids)})", key="ng_del_sel", disabled=not selected_ids,
+                         icon=":material/delete:", width="stretch"):
+                confirm_delete(selected_ids, f"{len(selected_ids)} selected log entr{'y' if len(selected_ids) == 1 else 'ies'}")
+        with b2:
+            if st.button(f"Clear all shown ({len(table)})", key="ng_del_all", icon=":material/delete_sweep:", width="stretch"):
+                confirm_delete(table["id"].tolist(), f"all {len(table)} log entries that match the current filters")
+        with b3:
+            st.download_button("Download CSV", table.drop(columns="id").to_csv(index=False).encode(),
+                               "nestguard-activity.csv", "text/csv", icon=":material/download:", width="stretch")
+
+
+@st.dialog("Delete activity logs")
+def confirm_delete(ids: list[int], what: str) -> None:
+    st.markdown(f"You are about to permanently delete **{esc(what)}**.")
+    st.caption("This cannot be undone. Tip: download a CSV first if you want a copy.")
+    c1, c2 = st.columns(2)
+    if c1.button("Cancel", key="ng_cancel", width="stretch"):
+        st.rerun()
+    if c2.button("Delete permanently", key="ng_confirm_del", icon=":material/delete_forever:", width="stretch"):
+        removed = Database(cfg.db_path).delete_events(ids)
+        st.session_state.pop("ng_log", None)
+        st.toast(f"Deleted {removed} log entr{'y' if removed == 1 else 'ies'}", icon=":material/check_circle:")
+        st.rerun()
 
 live(start, cats, decisions, search)

@@ -127,3 +127,13 @@ def test_cached_block_is_logged_again(make_client):
     assert len(db.events()) == 2
     stats = client.get("/stats").get_json()
     assert stats["blocked"] == len(db.events())
+
+
+def test_delete_events(make_client):
+    client, db = make_client()
+    for site in ("a", "b", "c"):
+        client.post("/check", json={"text": "casino", "url": f"https://{site}.example/", "age": 10})
+    ids = [e["id"] for e in db.events()]
+    assert db.delete_events(ids[:2]) == 2
+    assert [e["id"] for e in db.events()] == ids[2:]
+    assert db.delete_events([]) == 0

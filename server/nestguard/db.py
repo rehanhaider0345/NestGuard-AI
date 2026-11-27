@@ -94,6 +94,15 @@ class Database:
             "last_flag": dict(last) if last else None,
         }
 
+    def delete_events(self, ids: list[int]) -> int:
+        """Delete flagged-page log entries by id. Returns how many rows were removed."""
+        ids = [int(i) for i in ids]
+        if not ids:
+            return 0
+        with self._connect() as conn:
+            cur = conn.execute(f"DELETE FROM events WHERE id IN ({','.join('?' * len(ids))})", ids)
+            return cur.rowcount
+
     def events(self) -> list[dict]:
         with self._connect() as conn:
             rows = conn.execute("SELECT * FROM events ORDER BY time DESC, id DESC").fetchall()
