@@ -13,7 +13,7 @@ AI parental control for Chrome. The extension sends each page's text to a Python
 - **`server/nestguard/`**: AI, database, and config code
 - **`server/.env`**: your API key and password (private)
 - **`test-pages/`**: fake pages for testing
-- **`extension/images/logo.svg`**: the logo, used everywhere
+- **`extension/images/logo-mark.png`**: the official logo, used everywhere (built from `Resources/logo-flat.png`)
 - **`scripts/make_assets.py`**: rebuilds the icons from the logo
 - **`scripts/seed_demo.py`**: fills a demo database with fake activity
 

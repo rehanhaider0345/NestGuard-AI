@@ -5,15 +5,15 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="mesh" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="brand">
     <div class="logo-wrap">
-      <img class="logo" src="images/logo.svg" alt="">
+      <img class="logo" src="images/logo-mark.png" alt="NestGuard AI logo">
     </div>
     <div class="brand-text">
       <h1>NestGuard <span class="ai">AI</span></h1>
-      <p class="tagline">AI shield for safe browsing</p>
+      <p class="tagline">Smart protection for young browsers</p>
     </div>
     <button id="lock-btn" class="icon-btn" title="Lock settings" hidden>
       <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>
@@ -25,9 +25,9 @@
   </div>
 
   <section class="stats">
-    <div class="stat"><b id="stat-checked">0</b><span>Checked</span></div>
-    <div class="stat block"><b id="stat-blocked">0</b><span>Blocked</span></div>
-    <div class="stat warn"><b id="stat-warned">0</b><span>Warned</span></div>
+    <div class="stat"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></i><b id="stat-checked">0</b><span>Checked</span></div>
+    <div class="stat block"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg></i><b id="stat-blocked">0</b><span>Blocked</span></div>
+    <div class="stat warn"><i><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></i><b id="stat-warned">0</b><span>Warned</span></div>
   </section>
 
   <main>

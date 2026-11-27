@@ -12,9 +12,9 @@ gatherUsageStats = false
 toolbarMode = "minimal"
 
 [theme]
-base = "dark"
-primaryColor = "#fbbf24"
-backgroundColor = "#070f24"
-secondaryBackgroundColor = "#0f1e45"
-textColor = "#e8eefc"
+base = "light"
+primaryColor = "#2f5bea"
+backgroundColor = "#f4f6fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0b1b3f"
 font = "sans serif"

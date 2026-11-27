@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NestGuard AI",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Uses AI to check web pages and protect a child while browsing.",
   "permissions": [
     "storage"
@@ -45,7 +45,7 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "images/logo.svg"
+        "images/logo-mark.png"
       ],
       "matches": [
         "http://*/*",
