@@ -1,6 +1,6 @@
 // Settings shared by the background worker and the popup.
 const NG_LOCAL = "http://localhost:5055";
-const NG_HOSTED = "https://nestguard-ai.vercel.app"; // public demo backend: no install, nothing stored
+const NG_HOSTED = "https://nestguard-dusky.vercel.app"; // public demo backend: no install, nothing stored
 const NG_DASHBOARD = "http://localhost:8501";
 
 const NG_DEFAULTS = {

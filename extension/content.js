@@ -1,6 +1,6 @@
 // NestGuard content script: reads the page, asks the background for a verdict, then acts.
 (() => {
-  const SKIP_HOSTS = new Set(["localhost:5055", "127.0.0.1:5055", "localhost:8501", "127.0.0.1:8501", "nestguard-ai.vercel.app"]);
+  const SKIP_HOSTS = new Set(["localhost:5055", "127.0.0.1:5055", "localhost:8501", "127.0.0.1:8501", "nestguard-dusky.vercel.app"]);
   if (SKIP_HOSTS.has(location.host)) return;
 
   const MAX_TEXT = 4000;

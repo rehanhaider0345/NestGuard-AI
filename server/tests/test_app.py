@@ -222,3 +222,45 @@ def test_vercel_defaults(monkeypatch):
     monkeypatch.delenv("DEMO_MODE", raising=False)
     cfg = load_config()
     assert str(cfg.db_path) == "/tmp/nestguard.db" and cfg.demo_mode is True
+
+
+# ---------------------------------------------------------------- model refusals fail closed
+
+class _Resp:
+    def __init__(self, status, body):
+        self.status_code, self._body = status, body
+        self.ok = status < 400
+        self.headers = {}
+        self.text = str(body)
+
+    def json(self):
+        return self._body
+
+
+def _groq(monkeypatch, response):
+    import nestguard.ai as ai
+    monkeypatch.setattr(ai.requests, "post", lambda *a, **k: response)
+    cfg = replace(load_config(), ai_provider="groq", ai_api_key="gsk_test")
+    return ai.OpenAICompatibleProvider(cfg)
+
+
+def test_json_mode_refusal_is_blocked(monkeypatch):
+    refusal = _Resp(400, {"error": {"code": "json_validate_failed",
+                                    "failed_generation": "I'm sorry, but I can't help with that."}})
+    verdict = _groq(monkeypatch, refusal).classify("buy drugs here", "", 12)
+    assert verdict["decision"] == "block"
+
+
+def test_plain_text_refusal_is_blocked(monkeypatch):
+    reply = _Resp(200, {"choices": [{"message": {"content": "I cannot assist with that request."}}]})
+    assert _groq(monkeypatch, reply).classify("x", "", 12)["decision"] == "block"
+
+
+def test_other_bad_replies_still_raise(monkeypatch):
+    bad = _Resp(200, {"choices": [{"message": {"content": "the weather is nice"}}]})
+    with pytest.raises(AIError):
+        _groq(monkeypatch, bad).classify("x", "", 12)
+
+
+def test_keyword_fallback_catches_drug_sales():
+    assert MockProvider().classify("party pills and weed online, discreet delivery", "", 12)["decision"] == "block"

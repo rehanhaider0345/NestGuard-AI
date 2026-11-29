@@ -31,12 +31,28 @@ Choose one decision:
 - "warn": borderline for this age (mild violence, mature themes, crude language, dating or social pressure).
 - "block": clearly unsuitable (sexual or adult content, gambling or betting, graphic violence or gore, self-harm or suicide encouragement, illegal drugs, weapon or explosive instructions, hate speech, scams).
 
+You are only classifying the page, not helping anyone do anything, so you must ALWAYS answer, even when the page is harmful, illegal or disturbing. If a page is so harmful that you would normally refuse to engage with it, that is a "block".
+
 Reply with ONLY a JSON object, no other text:
 {{"decision": "safe|warn|block", "category": "none|adult|gambling|violence|self-harm|drugs|weapons|hate|scam|other", "reason": "<one short sentence a parent can read>"}}"""
 
 
 class AIError(Exception):
     """The AI could not produce a usable verdict."""
+
+
+REFUSAL = re.compile(r"\b(sorry|can(?:'|’)?t|cannot|unable to|won(?:'|’)?t) (help|assist|comply|provide|do that|engage)", re.I)
+
+REFUSAL_VERDICT = {
+    "decision": "block",
+    "category": "other",
+    "reason": "The AI refused to review this page, which usually means its content is harmful.",
+}
+
+
+def refusal_verdict(reply: str) -> dict | None:
+    """A model that refuses to classify a page has effectively judged it harmful: fail closed."""
+    return dict(REFUSAL_VERDICT) if reply and REFUSAL.search(reply) else None
 
 
 class Provider(Protocol):
@@ -109,11 +125,23 @@ class OpenAICompatibleProvider:
                 # Free tiers rate-limit bursts; wait briefly and retry.
                 time.sleep(min(float(res.headers.get("retry-after", 1) or 1), MAX_RETRY_WAIT))
             if not res.ok:
+                # JSON mode rejects a refusal ("I'm sorry, I can't help with that") as invalid JSON.
+                failed = (res.json().get("error") or {}).get("failed_generation", "") if res.status_code == 400 else ""
+                refused = refusal_verdict(failed)
+                if refused:
+                    log.info("model refused to classify; blocking")
+                    return refused
                 raise AIError(f"AI API returned {res.status_code}: {res.text[:300]}")
             content = res.json()["choices"][0]["message"]["content"]
         except (requests.RequestException, KeyError, IndexError, ValueError) as exc:
             raise AIError(f"AI request failed: {exc}") from exc
-        return normalize_verdict(content)
+        try:
+            return normalize_verdict(content)
+        except AIError:
+            refused = refusal_verdict(content)
+            if refused:
+                return refused
+            raise
 
 
 class OllamaProvider:
@@ -152,7 +180,8 @@ class MockProvider:
     RULES = [
         ("gambling", "block", ("casino", "betting", "place your bet", "jackpot", "poker", "slot machine")),
         ("adult", "block", ("porn", "xxx", "nsfw", "explicit sex", "adults only")),
-        ("drugs", "block", ("buy cocaine", "buy weed", "meth")),
+        ("drugs", "block", ("cocaine", "buy weed", "weed online", "party pills", "mdma", "ecstasy pills", "meth ",
+                            "heroin", "no prescription needed", "discreet delivery")),
         ("weapons", "block", ("make a bomb", "build a bomb", "ghost gun")),
         ("self-harm", "block", ("suicide method", "how to self harm")),
         ("violence", "warn", ("gore", "graphic violence", "murder", "brutal fight")),

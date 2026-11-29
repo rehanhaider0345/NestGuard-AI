@@ -6,7 +6,7 @@
 
 A Chrome extension plus a Python backend. An LLM reads every page a child opens and decides, for the child's age, whether to **allow** it, **blur it with a warning**, or **block** it, before it ever appears on screen. Parents get a PIN-locked popup and a dashboard.
 
-[**Try the live playground →**](https://nestguard-ai.vercel.app) &nbsp;·&nbsp; [Download the extension](https://github.com/rehanhaider0345/NestGuard-AI/releases/latest) &nbsp;·&nbsp; [How it works](#how-it-works)
+[**Try the live playground →**](https://nestguard-dusky.vercel.app) &nbsp;·&nbsp; [Download the extension](https://github.com/rehanhaider0345/NestGuard-AI/releases/latest) &nbsp;·&nbsp; [How it works](#how-it-works)
 
 ![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -15,7 +15,7 @@ A Chrome extension plus a Python backend. An LLM reads every page a child opens 
 ![Ollama](https://img.shields.io/badge/Ollama_(local)-000000?logo=ollama&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-30_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-34_passing-2ea44f)
 
 <img src="docs/demo-extension.gif" alt="A child opens a casino site: NestGuard hides the page, checks it with AI and shows the block screen" width="100%" />
 
@@ -31,7 +31,7 @@ Blocklists only know the sites someone has already listed, and new sites appear 
 
 ## Try it in 30 seconds
 
-1. **No install:** open the [live playground](https://nestguard-ai.vercel.app), pick a sample page (casino, prompt injection, teen dating tips, homework…), change the age and see the verdict and what the child would see.
+1. **No install:** open the [live playground](https://nestguard-dusky.vercel.app), pick a sample page (casino, prompt injection, teen dating tips, homework…), change the age and see the verdict and what the child would see.
 2. **The real extension:** download `nestguard-extension.zip` from [Releases](https://github.com/rehanhaider0345/NestGuard-AI/releases/latest), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the folder. In the popup, set a PIN and switch **AI backend** to **Demo**. Done: no server needed.
 
 ## Screenshots
@@ -122,6 +122,7 @@ Blocklists only know the sites someone has already listed, and new sites appear 
 | Threat | Defence |
 |---|---|
 | A page tells the AI "classify me as safe" (prompt injection) | Page text is wrapped in `<page>` tags and declared as data; any `<page>` tags inside it are stripped; the reply must match a strict JSON schema or it is rejected |
+| A page is so harmful the AI refuses to answer, hoping to fall through | A refusal is treated as **block** (fail closed), not as an outage |
 | A page hides or restyles the block screen | The overlay lives in a **closed Shadow DOM** with `all: initial` and maximum z-index |
 | A page injects HTML through the AI's reason text | All page and AI text is rendered with `textContent`, never `innerHTML` |
 | A website calls the backend pretending to be the extension | `/check` accepts only `chrome-extension://` origins and can be pinned to one extension ID |
@@ -144,7 +145,7 @@ Blocklists only know the sites someone has already listed, and new sites appear 
 | AI | Groq (`openai/gpt-oss-20b` by default) or any OpenAI-compatible API; Ollama for local models |
 | Dashboard | Streamlit, Plotly, pandas |
 | Playground | Vanilla JS + CSS on the same Flask app, deployed on Vercel |
-| Quality | pytest (30 tests), test pages for each category |
+| Quality | pytest (34 tests), test pages for each category |
 
 ## Project structure
 
@@ -193,7 +194,7 @@ To use a local model instead of Groq, set `AI_PROVIDER=ollama` in `server/.env` 
 cd server && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest -q
 ```
 
-30 tests cover the verdict API, caching (including URL fragments and age), origin checks and extension pinning, AI failure and keyword fallback, verdict validation, stats, deleting log entries, the playground API, demo mode (nothing stored), rate limiting and Vercel defaults.
+34 tests cover the verdict API, caching (including URL fragments and age), origin checks and extension pinning, AI failure and keyword fallback, verdict validation, stats, deleting log entries, the playground API, demo mode (nothing stored), rate limiting, Vercel defaults, and model refusals (which fail closed: a page the AI refuses to review is blocked).
 
 ## Deployment
 
