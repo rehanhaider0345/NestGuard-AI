@@ -1,3 +1,13 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "nestguard": {
+      "root": ".",
+      "framework": "flask",
+      "entrypoint": "wsgi:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": { "service": "nestguard" } }
+  ]
 }

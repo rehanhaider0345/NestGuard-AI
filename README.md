@@ -161,7 +161,7 @@ server/
 ├── nestguard/           # AI providers, SQLite database, configuration
 ├── templates/, static/  # web playground
 └── tests/               # pytest suite
-api/index.py             # Vercel entry point
+wsgi.py                  # Vercel entry point
 test-pages/              # fake gambling, violence, injection and safe pages
 scripts/                 # demo data and icon generation
 ```
@@ -197,7 +197,7 @@ cd server && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -
 
 ## Deployment
 
-The backend and playground deploy to Vercel from the repo root (`api/index.py`, `vercel.json`). Set `AI_API_KEY` in the Vercel project. On Vercel, demo mode turns on automatically and the database lives in `/tmp`.
+The backend and playground deploy to Vercel from the repo root (`wsgi.py`, `vercel.json`). Set `AI_API_KEY` in the Vercel project. On Vercel, demo mode turns on automatically and the database lives in `/tmp`.
 
 ## Roadmap
 
