@@ -108,6 +108,7 @@ async function openSettings() {
   $("strictMode").checked = s.strictMode;
   paintAge(s.age);
   paintProtection(s.enabled);
+  paintBackend(ngServer(s));
   show("settings-view");
 }
 
@@ -119,24 +120,47 @@ $("age").addEventListener("input", (e) => paintAge(Number(e.target.value)));
 $("age").addEventListener("change", (e) => save({ age: Number(e.target.value) }, `Age set to ${e.target.value}`));
 $("hideUntilChecked").addEventListener("change", (e) => save({ hideUntilChecked: e.target.checked }));
 $("strictMode").addEventListener("change", (e) => save({ strictMode: e.target.checked }));
-$("dashboard").addEventListener("click", () => chrome.tabs.create({ url: NG_DASHBOARD }));
+$("dashboard").addEventListener("click", async () => {
+  const s = await chrome.storage.local.get(NG_DEFAULTS);
+  // The dashboard runs next to a local backend; the hosted demo has the web playground instead.
+  chrome.tabs.create({ url: ngServer(s) === NG_HOSTED ? NG_HOSTED : NG_DASHBOARD });
+});
+
+function paintBackend(server) {
+  const hosted = server === NG_HOSTED;
+  document.querySelectorAll("[data-server]").forEach((b) =>
+    b.setAttribute("aria-checked", String((b.dataset.server === "hosted") === hosted)));
+  $("backend-sub").textContent = hosted ? "Public demo server · nothing stored" : "Runs on this computer";
+  $("dashboard-label").textContent = hosted ? "Open web playground" : "Open parent dashboard";
+}
+
+document.querySelectorAll("[data-server]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const server = b.dataset.server === "hosted" ? NG_HOSTED : NG_LOCAL;
+    paintBackend(server);
+    save({ server }, server === NG_HOSTED ? "Using the demo server" : "Using this computer");
+  }));
 
 // ---------- Backend status + stats ----------
 async function refreshStatus() {
   const status = $("status");
-  const { enabled } = await chrome.storage.local.get({ enabled: true });
+  const settings = await chrome.storage.local.get(NG_DEFAULTS);
+  const { enabled } = settings;
+  const server = ngServer(settings);
   let health;
   try {
-    health = await (await fetch(`${NG_SERVER}/health`, { signal: AbortSignal.timeout(3000) })).json();
+    health = await (await fetch(`${server}/health`, { signal: AbortSignal.timeout(5000) })).json();
   } catch {
     status.className = "status bad";
-    $("status-text").textContent = "Backend offline \u00B7 start server/app.py";
+    $("status-text").textContent = server === NG_HOSTED
+      ? "Demo server unreachable \u00B7 try again"
+      : "Backend offline \u00B7 start server/app.py or use Demo";
     return;
   }
   status.className = enabled ? "status ok" : "status paused";
   $("status-text").textContent = enabled ? `Protected \u00B7 AI online (${health.provider})` : "Protection paused";
   try {
-    const res = await fetch(`${NG_SERVER}/stats`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${server}/stats`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error(`stats ${res.status}`);
     const stats = await res.json();
     countTo($("stat-checked"), stats.checked);

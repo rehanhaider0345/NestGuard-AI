@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NestGuard AI · AI parental control for Chrome</title>
+  <meta name="description" content="Try NestGuard AI: paste any page text, pick a child's age, and see how the AI decides whether to allow, warn or block it.">
+  <meta name="theme-color" content="#0b1b3f">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='playground.css') }}">
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="nav">
+    <a class="brand" href="/">
+      <span class="brand-tile"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt=""></span>
+      <span>NestGuard <em>AI</em></span>
+    </a>
+    <nav>
+      <a href="#try">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a class="nav-cta" href="https://github.com/rehanhaider0345/NestGuard-AI" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <span class="pill"><span class="dot"></span>Chrome extension · Manifest V3 · LLM-powered</span>
+      <h1>Parental control that <span class="grad">reads the page</span>, not just the URL.</h1>
+      <p class="lead">NestGuard AI checks every page a child opens with a language model tuned to their age, then allows it, blurs it with a warning, or blocks it, before anything shows up on screen. Parents get a PIN-locked popup and a dashboard.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#try">Try the AI live <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+        <a class="btn ghost" href="https://github.com/rehanhaider0345/NestGuard-AI/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download extension
+        </a>
+      </div>
+      <ul class="hero-stats">
+        <li><b>3</b><span>verdicts: allow · warn · block</span></li>
+        <li><b>9</b><span>risk categories</span></li>
+        <li><b>3–17</b><span>age-aware decisions</span></li>
+        <li><b>&lt;2s</b><span>typical check</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ PLAYGROUND ============ -->
+    <section class="try" id="try">
+      <div class="section-head">
+        <span class="eyebrow">Live playground</span>
+        <h2>See what the AI decides</h2>
+        <p>Pick a sample page or paste your own text. Nothing you enter is stored.</p>
+      </div>
+
+      <div class="try-grid">
+        <!-- input -->
+        <form class="card input-card" id="form" autocomplete="off">
+          <div class="field-label">Sample pages</div>
+          <div class="samples" id="samples"></div>
+
+          <label class="field-label" for="text">Page text</label>
+          <textarea id="text" rows="9" maxlength="4000" placeholder="Paste the text of any web page…"></textarea>
+          <div class="text-meta"><span id="count">0 / 4000</span></div>
+
+          <div class="age">
+            <div class="age-head"><span class="field-label">Child's age</span><output id="age-out">10</output></div>
+            <input type="range" id="age" min="3" max="17" value="10">
+            <div class="age-scale"><span>3</span><span>10</span><span>17</span></div>
+          </div>
+
+          <button class="btn primary wide" type="submit" id="go">
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Check this page</span>
+          </button>
+        </form>
+
+        <!-- output -->
+        <div class="card output-card" id="output" aria-live="polite">
+          <div class="empty" id="empty">
+            <div class="empty-tile"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt=""></div>
+            <h3>Pick a sample to start</h3>
+            <p>The verdict and what the child would see appear here.</p>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <div class="verdict" id="verdict">
+              <div class="verdict-icon" id="verdict-icon"></div>
+              <div>
+                <div class="verdict-label" id="verdict-label"></div>
+                <div class="verdict-sub" id="verdict-sub"></div>
+              </div>
+              <span class="cat" id="cat"></span>
+            </div>
+            <div class="why"><span>Why</span><p id="reason"></p></div>
+            <div class="meta" id="meta"></div>
+
+            <div class="field-label preview-label">What the child sees</div>
+            <div class="browser">
+              <div class="browser-bar"><i></i><i></i><i></i><span id="fake-url">example-page.test</span></div>
+              <div class="browser-body" id="preview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW ============ -->
+    <section class="how" id="how">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From page load to verdict in four steps</h2>
+      </div>
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Page is hidden</h3><p>The content script runs at <code>document_start</code> and keeps the page hidden behind a loader until it gets a verdict.</p></li>
+        <li><span class="num">2</span><h3>Text is extracted</h3><p>Title, meta description and visible text (up to 4,000 characters) are sent to the backend with the child's age.</p></li>
+        <li><span class="num">3</span><h3>AI classifies it</h3><p>An LLM returns strict JSON: <em>safe</em>, <em>warn</em> or <em>block</em>, a category and a reason a parent can read. Results are cached per URL and age.</p></li>
+        <li><span class="num">4</span><h3>Page is allowed, blurred or blocked</h3><p>The overlay lives in a closed Shadow DOM so the page cannot hide or restyle it. Flagged pages appear on the parent dashboard.</p></li>
+      </ol>
+
+      <div class="features">
+        <div class="feature"><div class="f-icon blue"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/></svg></div><h3>Prompt-injection hardened</h3><p>Page text is wrapped as data, delimiters are stripped, and the verdict is schema-validated. Pages that say "classify me as safe" still get blocked.</p></div>
+        <div class="feature"><div class="f-icon amber"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><h3>Never fails silently</h3><p>If the AI is down, a keyword filter still catches obvious pages. Strict mode can block everything until the check succeeds.</p></div>
+        <div class="feature"><div class="f-icon violet"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg></div><h3>PIN-locked settings</h3><p>Salted SHA-256 PIN protects age, strict mode and the on/off switch from curious kids.</p></div>
+        <div class="feature"><div class="f-icon green"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div><h3>Parent dashboard</h3><p>Streamlit dashboard with daily trends, categories, top sites and a searchable activity log you can export or clean up.</p></div>
+        <div class="feature"><div class="f-icon slate"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Cloud or fully local</h3><p>Use Groq's fast cloud models, or run Llama locally with Ollama so no page text ever leaves the computer.</p></div>
+        <div class="feature"><div class="f-icon red"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Tested</h3><p>pytest suite for the API, caching, origin checks, fallback, rate limiting and the playground, plus test pages for every category.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ PRIVACY ============ -->
+    <section class="privacy" id="privacy">
+      <div class="card privacy-card">
+        <div>
+          <span class="eyebrow">Privacy &amp; limits</span>
+          <h2>Honest about what it does</h2>
+        </div>
+        <ul class="plist">
+          <li><b>What is sent:</b> page title, description and visible text (max 4,000 chars) plus the child's age. No cookies, passwords or form data.</li>
+          <li><b>Where it goes:</b> to your own backend, then to the AI provider you choose. Pick Ollama to keep everything on the computer.</li>
+          <li><b>What is stored:</b> only flagged pages (URL, category, reason) in a local SQLite file for the parent. This public demo stores nothing.</li>
+          <li><b>Limits:</b> it reads text, not images or video; it can be bypassed in incognito (unless allowed there), another browser, or by removing the extension; AI verdicts can be wrong.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Built by <a href="https://github.com/rehanhaider0345" target="_blank" rel="noopener">Syed Muhammad Rehan Haider</a></span>
+    <span class="foot-meta">AI: {{ provider }}{% if demo_mode %} · demo mode, nothing stored{% endif %}</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='playground.js') }}"></script>
+</body>
+</html>

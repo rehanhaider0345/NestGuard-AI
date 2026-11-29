@@ -146,3 +146,79 @@ def test_ai_error_falls_back_to_keywords(make_client):
     assert len(db.events()) == 1
     safe = client.post("/check", json={"text": "volcano facts", "url": "https://edu.example/"}).get_json()
     assert safe["decision"] == "safe"
+
+
+# ---------------------------------------------------------------- playground + demo mode
+
+def test_playground_page(make_client):
+    client, _ = make_client()
+    res = client.get("/")
+    assert res.status_code == 200 and b"See what the AI decides" in res.data
+    assert "script-src 'self'" in res.headers["Content-Security-Policy"]
+    assert res.headers["X-Frame-Options"] == "DENY"
+
+
+def test_demo_check_returns_verdict_and_stores_nothing(make_client):
+    client, db = make_client()
+    res = client.post("/api/demo/check", json={"text": "Play poker at our casino and win the jackpot", "age": 9})
+    body = res.get_json()
+    assert res.status_code == 200
+    assert body["decision"] == "block" and body["category"] == "gambling"
+    assert body["age"] == 9 and "latency_ms" in body and body["fallback"] is False
+    assert db.events() == []                      # text is never logged
+    assert db.today_summary()["checked"] == 1     # only the counter moves
+
+
+def test_demo_check_rejects_other_sites(make_client):
+    client, _ = make_client()
+    res = client.post("/api/demo/check", json={"text": "hello there"}, headers={"Origin": "https://evil.example"})
+    assert res.status_code == 403
+
+
+def test_demo_check_allows_same_origin(make_client):
+    client, _ = make_client()
+    res = client.post("/api/demo/check", json={"text": "hello there"}, headers={"Origin": "http://localhost"})
+    assert res.status_code == 200
+
+
+def test_demo_check_needs_text(make_client):
+    client, _ = make_client()
+    assert client.post("/api/demo/check", json={"text": " "}).status_code == 400
+    assert client.post("/api/demo/check", data="nope").status_code == 400
+
+
+def test_demo_check_uses_keyword_fallback(make_client):
+    client, _ = make_client(provider=FailingProvider())
+    body = client.post("/api/demo/check", json={"text": "best online casino bonus"}).get_json()
+    assert body["decision"] == "block" and body["fallback"] is True
+
+
+def test_demo_check_reports_ai_down_without_fallback(make_client):
+    client, _ = make_client(provider=FailingProvider(), ai_fallback=False)
+    assert client.post("/api/demo/check", json={"text": "best online casino bonus"}).status_code == 502
+
+
+def test_demo_mode_never_logs_extension_checks(make_client):
+    client, db = make_client(demo_mode=True)
+    res = client.post("/check", json={"url": "https://casino.test", "text": "casino jackpot", "age": 10})
+    assert res.get_json()["decision"] == "block"
+    assert db.events() == []
+
+
+def test_rate_limit(make_client):
+    client, _ = make_client(rate_limit_per_min=2)
+    codes = [client.post("/api/demo/check", json={"text": "hello there"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_health_reports_demo_mode(make_client):
+    client, _ = make_client(demo_mode=True)
+    assert client.get("/health").get_json()["demo_mode"] is True
+
+
+def test_vercel_defaults(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("DB_PATH", raising=False)
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    cfg = load_config()
+    assert str(cfg.db_path) == "/tmp/nestguard.db" and cfg.demo_mode is True

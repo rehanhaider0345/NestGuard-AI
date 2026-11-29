@@ -1,0 +1,12 @@
+extension/
+Resources/
+test-pages/
+scripts/
+docs/
+server/tests/
+server/dashboard.py
+server/.streamlit/
+server/*.db*
+server/.env
+server/.venv/
+NestGuard AI Presentation/

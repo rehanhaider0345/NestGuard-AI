@@ -25,10 +25,18 @@ class Config:
     extension_id: str
     dashboard_password: str
     db_path: Path
+    demo_mode: bool
+    rate_limit_per_min: int
+
+
+def _flag(name: str, default: str = "0") -> bool:
+    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
 
 
 def load_config() -> Config:
-    db_path = Path(os.environ.get("DB_PATH", "nestguard.db"))
+    on_vercel = bool(os.environ.get("VERCEL"))
+    # Serverless file systems are read-only except /tmp.
+    db_path = Path(os.environ.get("DB_PATH", "/tmp/nestguard.db" if on_vercel else "nestguard.db"))
     if not db_path.is_absolute():
         db_path = SERVER_DIR / db_path
     return Config(
@@ -44,4 +52,7 @@ def load_config() -> Config:
         extension_id=os.environ.get("EXTENSION_ID", "").strip(),
         dashboard_password=os.environ.get("DASHBOARD_PASSWORD", ""),
         db_path=db_path,
+        # Public demo: nothing is written to the activity log (no browsing history is stored).
+        demo_mode=_flag("DEMO_MODE", "1" if on_vercel else "0"),
+        rate_limit_per_min=int(os.environ.get("RATE_LIMIT_PER_MIN", "30")),
     )

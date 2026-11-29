@@ -79,6 +79,17 @@
         <input type="checkbox" id="hideUntilChecked" class="switch">
       </label>
 
+      <div class="setting backend">
+        <div>
+          <strong>AI backend</strong>
+          <small id="backend-sub">Runs on this computer</small>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="AI backend">
+          <button type="button" data-server="local" role="radio">Local</button>
+          <button type="button" data-server="hosted" role="radio">Demo</button>
+        </div>
+      </div>
+
       <label class="setting">
         <div>
           <strong>Strict mode</strong>
@@ -89,7 +100,7 @@
 
       <button class="btn glass" type="button" id="dashboard">
         <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
-        Open parent dashboard
+        <span id="dashboard-label">Open parent dashboard</span>
         <svg class="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </button>
       <button class="link" type="button" id="change-pin">Change PIN</button>

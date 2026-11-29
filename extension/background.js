@@ -21,7 +21,7 @@ async function handleCheck(message) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch(`${NG_SERVER}/check`, {
+    const res = await fetch(`${ngServer(settings)}/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: message.text, url: message.url, age: settings.age }),

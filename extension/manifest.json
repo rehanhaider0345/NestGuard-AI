@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "NestGuard AI",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Uses AI to check web pages and protect a child while browsing.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "http://localhost:5055/*",
-    "http://127.0.0.1:5055/*"
+    "http://127.0.0.1:5055/*",
+    "https://nestguard-ai.vercel.app/*"
   ],
   "background": {
     "service_worker": "background.js"
