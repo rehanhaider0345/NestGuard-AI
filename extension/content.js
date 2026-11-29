@@ -29,6 +29,11 @@
   function reveal() {
     clearTimeout(loaderTimer);
     root.classList.remove("nestguard-pending");
+    dismissLoader();
+  }
+
+  function dismissLoader() {
+    clearTimeout(loaderTimer);
     if (loader) {
       const el = loader;
       loader = null;
@@ -49,7 +54,13 @@
       (verdict) => {
         clearTimeout(revealTimer);
         if (chrome.runtime.lastError || !verdict) return reveal();
-        if (verdict.decision === "block" || verdict.decision === "warn") showOverlay(verdict);
+        if (verdict.decision === "block") {
+          // A blocked page is never shown, not even for the frame where the overlay fades in.
+          root.classList.add("nestguard-blocked");
+          showOverlay(verdict);
+          return dismissLoader();
+        }
+        if (verdict.decision === "warn") showOverlay(verdict);
         reveal();
       }
     );

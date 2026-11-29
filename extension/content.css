@@ -3,6 +3,11 @@ html.nestguard-pending {
   visibility: hidden !important;
 }
 
+/* "block" verdict: the page stays hidden for good; only the overlay (in its own host) is visible. */
+html.nestguard-blocked {
+  visibility: hidden !important;
+}
+
 /* "warn" verdict: blur the page; the banner lives outside <body> so it stays sharp. */
 html.nestguard-blur body {
   filter: blur(12px) !important;
