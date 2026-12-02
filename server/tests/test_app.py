@@ -63,6 +63,17 @@ def test_cache_skips_second_ai_call(make_client):
     assert provider.calls == 1 and second["cached"] is True
 
 
+def test_live_recheck_not_answered_from_url_cache(make_client):
+    provider = CountingProvider()
+    client, _ = make_client(provider)
+    url = "https://chat.example/"
+    assert client.post("/check", json={"text": "Hello, how can I help?", "url": url}).get_json()["decision"] == "safe"
+    live = client.post("/check", json={"text": "best online casino bonus", "url": url, "live": True}).get_json()
+    assert live["decision"] == "block" and live["cached"] is False and provider.calls == 2
+    again = client.post("/check", json={"text": "best online casino bonus", "url": url, "live": True}).get_json()
+    assert again["cached"] is True and provider.calls == 2
+
+
 def test_website_origin_rejected(make_client):
     client, _ = make_client()
     res = client.post("/check", json={"text": "x", "url": "https://a.example/"}, headers={"Origin": "https://evil.example"})

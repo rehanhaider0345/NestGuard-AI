@@ -15,7 +15,7 @@ A Chrome extension plus a Python backend. An LLM reads every page a child opens 
 ![Ollama](https://img.shields.io/badge/Ollama_(local)-000000?logo=ollama&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-34_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-35_passing-2ea44f)
 
 <img src="docs/demo-extension.gif" alt="A child opens a casino site: NestGuard hides the page, checks it with AI and shows the block screen" width="100%" />
 
@@ -78,6 +78,7 @@ Blocklists only know the sites someone has already listed, and new sites appear 
 - The page is hidden from `document_start` until the verdict arrives; blocked pages are never rendered
 - Video and audio are paused on flagged pages
 - Results are cached per URL and age, so revisits are instant and cost nothing
+- Live re-checks: text that appears after the page loads (AI chats like ChatGPT, feeds, single-page apps) is checked too, so a safe page cannot turn unsafe unnoticed
 
 **Reliability**
 - If the AI is unreachable, a keyword filter still catches obvious pages
@@ -134,7 +135,7 @@ Blocklists only know the sites someone has already listed, and new sites appear 
 - **What is sent:** the page title, meta description and visible text (up to 4,000 characters) plus the child's age. No cookies, passwords or form data.
 - **Where it goes:** to your backend, then to the AI provider you choose. With **Ollama**, nothing leaves the computer.
 - **What is stored:** only flagged pages (URL, category, reason, age) in a local SQLite file for the parent. Verdicts are cached for 24 hours. The **hosted demo stores nothing** (demo mode).
-- **Limits:** NestGuard reads text, not images or video. It can be bypassed in an incognito window (unless the extension is allowed there), in another browser, or by removing the extension, so pair it with Chrome's managed policies on a shared computer. AI verdicts can be wrong in both directions.
+- **Limits:** NestGuard reads text, not images or video. It can be bypassed in an incognito window (unless the extension is allowed there), in another browser, or by removing the extension, so pair it with Chrome's managed policies on a shared computer. AI verdicts can be wrong in both directions. On live pages such as AI chats, new text can be visible for 1–4 seconds before the block appears.
 
 ## Tech stack
 
@@ -194,7 +195,7 @@ To use a local model instead of Groq, set `AI_PROVIDER=ollama` in `server/.env` 
 cd server && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest -q
 ```
 
-34 tests cover the verdict API, caching (including URL fragments and age), origin checks and extension pinning, AI failure and keyword fallback, verdict validation, stats, deleting log entries, the playground API, demo mode (nothing stored), rate limiting, Vercel defaults, and model refusals (which fail closed: a page the AI refuses to review is blocked).
+35 tests cover the verdict API, caching (including URL fragments and age, and live re-checks that bypass the per-URL cache), origin checks and extension pinning, AI failure and keyword fallback, verdict validation, stats, deleting log entries, the playground API, demo mode (nothing stored), rate limiting, Vercel defaults, and model refusals (which fail closed: a page the AI refuses to review is blocked).
 
 ## Deployment
 

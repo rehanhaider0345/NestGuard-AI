@@ -62,6 +62,83 @@
         }
         if (verdict.decision === "warn") showOverlay(verdict);
         reveal();
+        if (verdict.decision === "safe" && !verdict.skipped) watchForNewContent();
+      }
+    );
+  }
+
+  // ---------- Live re-checks ----------
+  // Chat apps (ChatGPT, Gemini…), feeds and single-page apps keep adding content after
+  // the first check, without a new page load. Watch the page and check new text too.
+  const RECHECK_IDLE_MS = 1200;  // check once the page stops changing for this long…
+  const RECHECK_MAX_MS = 4000;   // …but never wait longer than this while text streams in
+  const RECHECK_GAP_MS = 2500;   // at most one live check per this interval
+  const MIN_NEW_CHARS = 10;
+  const seenLines = new Set();
+  let observer = null, idleTimer = null, maxTimer = null, inFlight = false, again = false, lastCheck = 0;
+
+  function pageLines() {
+    return document.body ? document.body.innerText.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean) : [];
+  }
+
+  function watchForNewContent() {
+    if (observer || !document.body) return;
+    pageLines().forEach((l) => seenLines.add(l)); // already checked by the first check
+    observer = new MutationObserver(scheduleRecheck);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function stopWatching() {
+    if (observer) observer.disconnect();
+    clearTimeout(idleTimer);
+    clearTimeout(maxTimer);
+    maxTimer = null;
+  }
+
+  function scheduleRecheck() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(recheck, RECHECK_IDLE_MS);
+    if (!maxTimer) maxTimer = setTimeout(recheck, RECHECK_MAX_MS);
+  }
+
+  // A unique URL per chunk of new text, so even an older server (that caches verdicts by URL)
+  // can never answer a live check with the page's old "safe" verdict.
+  function liveUrl(text) {
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+    const u = new URL(location.href);
+    u.hash = "";
+    u.searchParams.set("ng_live", (h >>> 0).toString(36));
+    return u.toString();
+  }
+
+  function recheck() {
+    clearTimeout(idleTimer);
+    clearTimeout(maxTimer);
+    maxTimer = null;
+    if (inFlight) { again = true; return; }
+    const wait = lastCheck + RECHECK_GAP_MS - Date.now();
+    if (wait > 0) { idleTimer = setTimeout(recheck, wait); return; }
+
+    const fresh = pageLines().filter((l) => !seenLines.has(l));
+    const text = fresh.join("\n");
+    if (text.length < MIN_NEW_CHARS) return;
+
+    inFlight = true;
+    lastCheck = Date.now();
+    chrome.runtime.sendMessage(
+      { type: "CHECK_PAGE", text: `${document.title}\n${text}`.slice(-MAX_TEXT), url: liveUrl(text), live: true },
+      (verdict) => {
+        inFlight = false;
+        if (chrome.runtime.lastError || !verdict) return;
+        if (verdict.decision === "block" || verdict.decision === "warn") {
+          stopWatching();
+          if (verdict.decision === "block") root.classList.add("nestguard-blocked");
+          showOverlay(verdict);
+          return;
+        }
+        fresh.forEach((l) => seenLines.add(l));
+        if (again) { again = false; scheduleRecheck(); }
       }
     );
   }

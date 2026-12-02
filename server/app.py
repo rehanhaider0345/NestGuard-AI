@@ -25,10 +25,13 @@ MIN_AGE, MAX_AGE, DEFAULT_AGE = 3, 17, 10
 log = logging.getLogger("nestguard")
 
 
-def cache_key(url: str, age: int) -> str:
+def cache_key(url: str, age: int, text: "str | None" = None) -> str:
+    """Pages are cached by URL. Live re-checks (chat apps, feeds) also key on the text,
+    because the same URL keeps showing new content."""
     parts = urlsplit(url)
     bare = urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))  # drop #fragment
-    return hashlib.sha256(f"{age}|{bare}".encode()).hexdigest()
+    extra = f"|{text}" if text is not None else ""
+    return hashlib.sha256(f"{age}|{bare}{extra}".encode()).hexdigest()
 
 
 def parse_age(value: object) -> int:
@@ -143,7 +146,8 @@ def create_app(cfg: Config | None = None, provider: Provider | None = None) -> F
         url = str(data.get("url", ""))[:2000]
         text = str(data.get("text", ""))[:MAX_TEXT_CHARS]
         age = parse_age(data.get("age"))
-        key = cache_key(url, age)
+        live = data.get("live") is True  # content that appeared after the page loaded
+        key = cache_key(url, age, text if live else None)
 
         cached = db.cache_get(key, cfg.cache_ttl_hours) if url else None
         if cached:

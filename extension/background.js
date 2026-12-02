@@ -24,7 +24,7 @@ async function handleCheck(message) {
     const res = await fetch(`${ngServer(settings)}/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: message.text, url: message.url, age: settings.age }),
+      body: JSON.stringify({ text: message.text, url: message.url, age: settings.age, live: !!message.live }),
       signal: controller.signal,
     });
     const verdict = await res.json();
@@ -36,7 +36,7 @@ async function handleCheck(message) {
   } catch (err) {
     console.warn("NestGuard: check failed:", err);
     setBadge(false);
-    if (settings.strictMode) {
+    if (settings.strictMode && !message.live) {
       return {
         decision: "block",
         category: "unavailable",
